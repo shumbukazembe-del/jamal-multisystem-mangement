@@ -92,7 +92,7 @@
 
 // The database project the whole system runs on: the web keys below, the
 // Firebase CLI (.firebaserc) and the rules publisher all take it from here.
-const DATABASE_PROJECT = "jamal-542b5";
+const DATABASE_PROJECT = "jamal-multisystem-managment";
 
 // The comment desk mailbox: every visitor's comments are addressed to this
 // account, and only this account may read or remove them (firestore.rules
@@ -103,13 +103,13 @@ const COMMENT_OWNER_EMAIL = "camelkazembe1@gmail.com";
 // Only the Google identity (sign-in) still uses them; the data layer is
 // fully local to each browser.
 const firebaseConfig = {
-  apiKey: "AIzaSyCtE7p5LM8L2yaJB0JJCyyTz763CBQhKGE",
-  authDomain: "jamal-542b5.firebaseapp.com",
+  apiKey: "AIzaSyAGYva9Y7VhynSlcclsZYAsAYL4kDExM2U",
+  authDomain: "jamal-multisystem-managment.firebaseapp.com",
   projectId: DATABASE_PROJECT,
-  storageBucket: "jamal-542b5.firebasestorage.app",
-  messagingSenderId: "401281850731",
-  appId: "1:401281850731:web:afa3ff6dca4d9e095c402e",
-  measurementId: "G-DHB2DJ769H"
+  storageBucket: "jamal-multisystem-managment.firebasestorage.app",
+  messagingSenderId: "59322369550",
+  appId: "1:59322369550:web:8b1461601e2fc9dd9d9e5f",
+  measurementId: "G-VKXVNH6CCP"
 };
 
 // vercel.json - the routing table: clean URLs, the public web root, the
