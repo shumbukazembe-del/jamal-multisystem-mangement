@@ -3440,7 +3440,8 @@ function staffApplyEmail() {
       try { applySidebarVis(); } catch (e4) {}
       var main = mainEl();
       if (ADMIN_STATE.admin) {
-        startAdminPageTools(main);
+        // DEACTIVATED (8 Dec 2026): no admin pin scan or page watcher.
+        // (RESERVED: startAdminPageTools(main);)
       } else {
         try { guardUserPage(main); } catch (e5) {}
       }
@@ -4439,7 +4440,9 @@ document.querySelector("main") || document.body;
     var run = function () {
       VIS_CHANGE = liveVisChange;
       if (isAdmin()) {
-        startAdminPageTools(main);
+        // DEACTIVATED (8 Dec 2026): no admin pin scan on the pages -
+        // the administrator sees the same clean view as everybody.
+        // (RESERVED: startAdminPageTools(main);)
       } else {
         guardUserPage(main);
       }
@@ -4790,6 +4793,12 @@ document.querySelector("main") || document.body;
   }
 
   function scanAdminPage(root) {
+    // DEACTIVATED (8 Dec 2026): the red minus and green plus pins on
+    // every field and button are administrator tooling and must never
+    // show on the working pages - every page paints as a clean view.
+    // The code below is RESERVED, not deleted; remove this return to
+    // bring the pins back.
+    return;
     if (!root || !isAdmin()) return;
     var map = scanTargets(root);
     var hidden = fieldsForPage();
@@ -5113,6 +5122,10 @@ document.querySelector("main") || document.body;
   }
 
   function refreshHiddenChip() {
+    // DEACTIVATED (8 Dec 2026): the "Hidden (n)" chip belongs to the
+    // pin tooling and is never drawn. RESERVED - remove this return
+    // to bring it back.
+    return;
     if (!isAdmin()) return;
     ensureHiddenChip();
     ensureVisPanel();
