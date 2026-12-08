@@ -3440,10 +3440,9 @@ function staffApplyEmail() {
       try { applySidebarVis(); } catch (e4) {}
       var main = mainEl();
       if (ADMIN_STATE.admin) {
-        whenStylesReady(function () {
-          scanAdminPage(main);
-          watchPage(main, function () { scanAdminPage(main); });
-        });
+        // DEACTIVATED (8 Dec 2026): no admin pin scan or page watcher.
+        // (RESERVED: whenStylesReady(function () { scanAdminPage(main);
+        // watchPage(main, function () { scanAdminPage(main); }); });)
       } else {
         try { guardUserPage(main); } catch (e5) {}
       }
@@ -3523,12 +3522,11 @@ function staffApplyEmail() {
 p.label + "</a>";
    var k = kidsOf(i);
    if (k.length) {
-     // RETURNED (demand 24 Nov 2026): for the administrator the folder
-     // toggle becomes the red minus that hides this whole area for
-     // every user; for everybody else it stays the plain fold toggle.
-     var tgAttrs = isAdmin()
-       ? " type=\"button\" class=\"tg jamali-menu-hide\" data-mkey=\"" + p.folder + "\""
-       : " type=\"button\" class=\"tg\" aria-expanded=\"false\"";
+     // DEACTIVATED (8 Dec 2026): the administrator's red minus that hid
+     // a whole menu area is off - every account gets the plain fold
+     // toggle. (RESERVED: for isAdmin() the class was
+     // "tg jamali-menu-hide" with data-mkey="<folder>".)
+     var tgAttrs = " type=\"button\" class=\"tg\" aria-expanded=\"false\"";
      html += "<button" + tgAttrs + "></button></div>";
      
      
@@ -4429,12 +4427,10 @@ document.querySelector("main") || document.body;
     var run = function () {
       VIS_CHANGE = liveVisChange;
       if (isAdmin()) {
-        // The administrator's page scan reads element sizes too - it
-        // waits for a styled page the same way the sidebar folding does.
-        whenStylesReady(function () {
-          scanAdminPage(main);
-          watchPage(main, function () { scanAdminPage(main); });
-        });
+        // DEACTIVATED (8 Dec 2026): no admin pin scan on the pages -
+        // the administrator sees the same clean view as everybody.
+        // (RESERVED: whenStylesReady(function () { scanAdminPage(main);
+        // watchPage(main, function () { scanAdminPage(main); }); });)
       } else {
         guardUserPage(main);
       }
@@ -4785,6 +4781,12 @@ document.querySelector("main") || document.body;
   }
 
   function scanAdminPage(root) {
+    // DEACTIVATED (8 Dec 2026): the red minus and green plus pins on
+    // every field and button are administrator tooling and must never
+    // show on the working pages - every page paints as a clean view.
+    // The code below is RESERVED, not deleted; remove this return to
+    // bring the pins back.
+    return;
     var map = scanTargets(root);
     var hidden = fieldsForPage();
     var opts = optionsForPage();
@@ -5107,6 +5109,10 @@ document.querySelector("main") || document.body;
   }
 
   function refreshHiddenChip() {
+    // DEACTIVATED (8 Dec 2026): the "Hidden (n)" chip belongs to the
+    // pin tooling and is never drawn. RESERVED - remove this return
+    // to bring it back.
+    return;
     if (!isAdmin()) return;
     ensureHiddenChip();
     ensureVisPanel();
@@ -5210,7 +5216,7 @@ document.querySelector("main") || document.body;
   bootVisibility().then(function () {
     applySidebarVis();
     try { filterLinks(document); } catch (flErr) { console.warn("filterLinks skipped:", flErr); }
-    if (isAdmin()) { ensureHiddenChip(); ensureVisPanel(); refreshHiddenChip(); }
+    // DEACTIVATED (8 Dec 2026): no Hidden chip / panel for the administrator.
     pageBoot();
   });
   if (document.readyState === "loading") {
