@@ -4273,7 +4273,7 @@ p.label + "</a>";
   function sync(btn) {
     var box = btn.parentNode.nextElementSibling;
     var open = !!(box && !box.hasAttribute("hidden"));
-    btn.textContent = open ? "(\u2212)" : "(+)";
+    btn.textContent = open ? "\u2304" : "\u203a";
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
   function wireToggles(scope){
