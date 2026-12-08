@@ -108,8 +108,8 @@ const firebaseConfig = {
   projectId: DATABASE_PROJECT,
   storageBucket: "jamal-multisystem-managment.firebasestorage.app",
   messagingSenderId: "59322369550",
-  appId: "1:59322369550:web:8b1461601e2fc9dd9d9e5f",
-  measurementId: "G-VKXVNH6CCP"
+  appId: "1:59322369550:web:aefc7c08b98056fa9d9e5f",
+  measurementId: "G-7RFY4ZX0T0"
 };
 
 // vercel.json - the routing table: clean URLs, the public web root, the
