@@ -5410,131 +5410,28 @@ document.querySelector("main") || document.body;
   }
 
   function jamaliSettingsBuild() {
-    var st = document.createElement("style");
-    st.textContent = [
-      "#jamali-settings{position:fixed;top:60px;right:14px;z-index:1002;width:380px;max-width:calc(100vw - 28px);",
-      "max-height:calc(100vh - 90px);overflow:auto;background:#111827;border:1px solid #334155;border-radius:14px;",
-      "padding:14px 16px;color:#e2e8f0;font-size:13.5px;box-shadow:0 18px 40px rgba(0,0,0,.5)}",
-      "#jamali-settings .jd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}",
-      "#jamali-settings .jd-head b{font-size:15px}",
-      "#jamali-settings .jd-close{border:0;background:none;color:#94a3b8;font-size:18px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:8px}",
-      "#jamali-settings .jd-close:hover{background:#1e293b;color:#fff}",
-      "#jamali-settings .jd-who{border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px}",
-      "#jamali-settings .jd-who b{display:block;font-size:13.5px}",
-      "#jamali-settings .jd-who span{color:#94a3b8;font-size:12.5px}",
-      "#jamali-settings .jd-zone{border:1px solid #1e3a5f;background:#0b1220;color:#7dd3fc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.5}",
-      "#jamali-settings .jd-zone b{display:block;font-size:12px;color:#bae6fd}",
-      "#jamali-settings .jd-cap{font-size:11px;font-weight:800;letter-spacing:.5px;color:#64748b;margin:10px 0 6px;text-transform:uppercase}",
-      "#jamali-settings #jd-show-del{display:block;width:100%;text-align:left;border:1px solid #334155;background:#0b1220;",
-      "color:#e2e8f0;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:700;cursor:pointer}",
-      "#jamali-settings #jd-show-del:hover{background:#1e293b}",
-      "#jamali-settings .jd-warn{border:1px solid #fca5a5;background:#450a0a;color:#fecaca;border-radius:10px;padding:10px 12px;margin:6px 0 10px;line-height:1.5}",
-      "#jamali-settings .jd-warn b{display:block;margin-bottom:2px}",
-      "#jamali-settings .jd-scopes{display:flex;flex-direction:column;gap:6px;margin:8px 0}",
-      "#jamali-settings .jd-scope{display:flex;gap:8px;align-items:flex-start;border:1px solid #334155;border-radius:10px;padding:8px 10px;cursor:pointer}",
-      "#jamali-settings .jd-scope:hover{background:#1e293b}",
-      "#jamali-settings .jd-scope input{margin-top:2px}",
-      "#jamali-settings .jd-scope b{display:block;font-size:13px}",
-      "#jamali-settings .jd-scope i{display:block;font-style:normal;color:#94a3b8;font-size:11.5px;margin-top:2px}",
-      "#jamali-settings .jd-msg{border-radius:10px;padding:9px 12px;margin:8px 0;line-height:1.5;font-size:13px}",
-      "#jamali-settings .jd-msg.jd-ok{background:#052e16;border:1px solid #4ade80;color:#bbf7d0}",
-      "#jamali-settings .jd-msg.jd-bad{background:#450a0a;border:1px solid #f87171;color:#fecaca}",
-      "#jamali-settings .jd-none{color:#94a3b8;font-size:12.5px;padding:6px 0}",
-      "#jamali-settings .jd-danger{display:block;width:100%;border:0;border-radius:10px;background:#dc2626;color:#fff;",
-      "font-weight:800;font-size:13.5px;padding:11px 0;cursor:pointer;margin-top:6px}",
-      "#jamali-settings .jd-danger:hover{background:#b91c1c}",
-      "#jamali-settings .jd-danger:disabled,#jamali-settings .jd-primary:disabled{opacity:.55;cursor:default}",
-      "#jamali-settings .jd-primary{display:block;width:100%;border:0;border-radius:10px;background:#0ea5e9;color:#fff;",
-      "font-weight:800;font-size:13.5px;padding:11px 0;cursor:pointer;margin-top:8px}",
-      "#jamali-settings .jd-primary[hidden]{display:none}",
-      "#jamali-settings .jd-primary:hover{background:#0284c7}",
-      "#jamali-settings .jd-reason{display:block;margin:8px 0 0;color:#cbd5e1;font-size:12.5px}",
-      "#jamali-settings .jd-reason b{display:block;margin-bottom:5px}",
-      "#jamali-settings .jd-reason textarea{width:100%;box-sizing:border-box;border:1px solid #334155;border-radius:9px;",
-      "background:#0b1220;color:#e2e8f0;font:inherit;padding:8px 10px;resize:vertical}",
-      "#jamali-settings .jd-decisions{margin:8px 0}",
-      "#jamali-settings .jd-decision{border:1px solid #334155;background:#0b1220;border-radius:10px;padding:8px 10px;",
-      "margin-bottom:6px;line-height:1.5;font-size:12.5px}",
-      "#jamali-settings .jd-decision i{display:block;color:#64748b;font-style:normal;font-size:11px;margin-top:3px}",
-      "#jamali-settings .jd-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}",
-      "#jamali-settings .jd-item{border:1px solid #334155;border-radius:10px;padding:8px 10px}",
-      "#jamali-settings .jd-f{display:block;margin:6px 0;color:#cbd5e1;font-size:12.5px}",
-      "#jamali-settings .jd-f input,#jamali-settings .jd-f select{display:block;width:100%;box-sizing:border-box;margin-top:3px;",
-      "border:1px solid #334155;border-radius:9px;background:#0b1220;color:#e2e8f0;font:inherit;padding:8px 10px}",
-      "#jamali-settings .jd-tg{display:flex;flex-direction:column;gap:5px;margin:6px 0}",
-      "#jamali-settings .jd-tg label{display:flex;gap:8px;align-items:center;border:1px solid #334155;border-radius:9px;",
-      "padding:7px 10px;font-size:12.5px;color:#e2e8f0;cursor:pointer}",
-      "#jamali-settings .jd-tg label:hover{background:#1e293b}",
-      "#jamali-settings .jd-item-top{display:flex;align-items:center;gap:8px}",
-      "#jamali-settings .jd-what{flex:1;min-width:0;font-size:12.5px;color:#cbd5e1}",
-      "#jamali-settings .jd-chip{font-size:10.5px;font-weight:900;letter-spacing:.5px;border-radius:999px;padding:3px 8px;flex:0 0 auto}",
-      "#jamali-settings .jd-chip-wait{background:#7c2d12;color:#fdba74}",
-      "#jamali-settings .jd-chip-go{background:#14532d;color:#86efac}",
-      "#jamali-settings .jd-chip-no{background:#7f1d1d;color:#fca5a5}",
-      "#jamali-settings .jd-detail{color:#e2e8f0;font-size:12.5px;margin-top:5px;line-height:1.5}",
-      "#jamali-settings .jd-when{color:#64748b;font-size:11px;margin-top:3px}"
-    ].join("");
-    document.head.appendChild(st);
-    SETTINGS_EL = document.createElement("div");
+    // Legacy entry point: Settings now contains only the Coming Soon notice.
+    var old = document.querySelectorAll("#jamali-settings");
+    for (var i = 0; i < old.length; i++) {
+      if (old[i] && old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+    }
+    SETTINGS_EL = document.createElement("section");
     SETTINGS_EL.id = "jamali-settings";
     SETTINGS_EL.setAttribute("role", "dialog");
-    SETTINGS_EL.hidden = true;
+    SETTINGS_EL.setAttribute("aria-label", "Settings");
+    SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
     document.body.appendChild(SETTINGS_EL);
-  }
-
-  function jamaliSettingsPaint() {
-    if (!SETTINGS_EL) return;
-    var h = "";
-    h += "<div class=\"jd-head\"><b>Organisation Settings</b><button type=\"button\" class=\"jd-close\" title=\"Close\">&#215;</button></div>";
-    h += "<div class=\"jd-who\"><b></b><span></span></div>";
-    h += "<div class=\"jd-zone\" id=\"jd-zone\"><b>Data lives in this browser</b><span>checking the data zone&hellip;</span></div>";
-    h += "<div class=\"jd-cap\">Data</div>";
-    // EXPORT TO ONLINE DATABASE (demand 23 Nov 2026): when the user is
-    // signed in, one click copies this browser's local database to the
-    // database defined on the server - into the signed-in user's own
-    // container (data/<email>__personal/...), which the Firestore rules
-    // already allow. Anonymous visitors see only the sign-in hint.
-    h += "<button type=\"button\" id=\"jd-export\" class=\"jd-primary\" hidden>Export to online database</button>";
-    h += "<div class=\"jd-msg\" id=\"jd-export-msg\" hidden></div>";
-    h += "<div class=\"jd-none\" id=\"jd-export-hint\" hidden>Sign in with Google to export this browser's data to the online database.</div>";
-    h += "<button type=\"button\" id=\"jd-show-del\">Show Delete Data</button>";
-    h += "<div id=\"jd-del-body\" hidden></div>";
-    h += "<div id=\"jd-mine\"></div>";
-    // ONE SETTINGS PLACE (demand 25 Nov 2026): every setting the system has
-    // lives in this panel - Data (export + delete) above, Speaker settings
-    // (the 34 module pages' voice config) and Notification settings (the
-    // engine's events, channels and recipients) here. The per-page Speaker
-    // blocks and the Notification Settings menu entry stand down; the pages'
-    // Speaker buttons just open this panel.
-    h += "<div class=\"jd-cap\">Speaker settings</div>";
-    h += "<div id=\"jd-speaker\"></div>";
-    h += "<div class=\"jd-cap\">Notification settings</div>";
-    h += "<div id=\"jd-notify\"></div>";
-    SETTINGS_EL.innerHTML = h;
     SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
       SETTINGS_EL.hidden = true;
     });
-    var w = SETTINGS_EL.querySelector(".jd-who");
-    w.querySelector("b").textContent = session ? (session.username || "account") : "Personal use (no account)";
-    w.querySelector("span").textContent = session
-      ? (session.role === "admin" ? "administrator" : (session.position || "user"))
-      : "full owner of this system";
-    SETTINGS_EL.querySelector("#jd-show-del").addEventListener("click", function () {
-      var body = SETTINGS_EL.querySelector("#jd-del-body");
-      body.hidden = !body.hidden;
-      if (!body.hidden) jamaliDeletePaint(body);
+  }  function jamaliSettingsPaint() {
+    // Legacy renderer disabled: never show profile, data, deletion, speaker or notification controls.
+    if (!SETTINGS_EL) jamaliSettingsBuild();
+    SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
+    SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
+      SETTINGS_EL.hidden = true;
     });
-    jamaliMinePaint(SETTINGS_EL.querySelector("#jd-mine"));
-    jamaliZonePaint();
-    jamaliExportPaint();
-    jamaliSpeakerPaint();
-    jamaliNotifyPaint();
-  }
-
-  // The export row: signed-in users get the button, anonymous visitors
-  // get the sign-in hint. Repainted on every settings open and on auth
-  // changes, so the button appears the moment Google settles.
-  function jamaliExportPaint() {
+  }  function jamaliExportPaint() {
     var btn = SETTINGS_EL.querySelector("#jd-export");
     var hint = SETTINGS_EL.querySelector("#jd-export-hint");
     if (!btn || !hint) return;
