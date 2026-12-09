@@ -5372,9 +5372,32 @@ document.querySelector("main") || document.body;
   }
 
   function jamaliSettingsOpen() {
-    if (!SETTINGS_EL) jamaliSettingsBuild();
+    // SETTINGS TEMPORARILY DISABLED: keep the shared settings data and
+    // deletion workflow intact, but show only the Coming Soon notice.
+    if (!SETTINGS_EL) {
+      var style = document.createElement("style");
+      style.textContent = [
+        "#jamali-settings{position:fixed;top:60px;right:14px;z-index:1002;width:380px;max-width:calc(100vw - 28px);",
+        "background:#111827;border:1px solid #334155;border-radius:16px;padding:18px;color:#f8fafc;",
+        "box-shadow:0 18px 40px rgba(0,0,0,.35);font:14px system-ui,-apple-system,Segoe UI,sans-serif}",
+        "#jamali-settings .jd-soon-head{display:flex;justify-content:flex-end}",
+        "#jamali-settings .jd-close{border:0;background:transparent;color:#cbd5e1;font-size:24px;line-height:1;cursor:pointer}",
+        "#jamali-settings .jd-soon{min-height:150px;display:grid;place-items:center;text-align:center;",
+        "font-size:25px;font-weight:850;letter-spacing:1.5px;color:#fff}"
+      ].join("");
+      document.head.appendChild(style);
+      SETTINGS_EL = document.createElement("section");
+      SETTINGS_EL.id = "jamali-settings";
+      SETTINGS_EL.setAttribute("role", "dialog");
+      SETTINGS_EL.setAttribute("aria-label", "Settings");
+      SETTINGS_EL.hidden = true;
+      SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
+      document.body.appendChild(SETTINGS_EL);
+      SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
+        SETTINGS_EL.hidden = true;
+      });
+    }
     SETTINGS_EL.hidden = !SETTINGS_EL.hidden;
-    if (!SETTINGS_EL.hidden) { jamaliSettingsPaint(); jamaliMineStart(); }
   }
 
   function jamaliSettingsBuild() {
