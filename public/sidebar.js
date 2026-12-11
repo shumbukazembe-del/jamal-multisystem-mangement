@@ -5434,7 +5434,7 @@ document.querySelector("main") || document.body;
       '<header class="jms-set-head"><button type="button" class="jms-set-back" id="jms-settings-back" hidden>Back</button><h1 id="jms-settings-title">Settings</h1><button type="button" class="jms-set-close">Close</button></header>' +
       '<main class="jms-set-main" id="jms-settings-main">' +
         '<button type="button" class="jms-set-card" id="jms-open-language">' +
-          '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong>Language</strong><small>Choose the language for the whole JMS system</small></span>' +
+          '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong class="notranslate" translate="no">Language</strong><small>Choose the language for the whole JMS system</small></span>' +
         '</button>' +
       '</main>' +
       '<div id="google_translate_element" aria-hidden="true"></div>';
@@ -5473,7 +5473,7 @@ document.querySelector("main") || document.body;
       panel.querySelector("#jms-settings-back").hidden = true;
       main.innerHTML =
         '<button type="button" class="jms-set-card" id="jms-open-language">' +
-          '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong>Language</strong><small>Choose the language for the whole JMS system</small></span>' +
+          '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong class="notranslate" translate="no">Language</strong><small>Choose the language for the whole JMS system</small></span>' +
         '</button>';
       panel.querySelector("#jms-open-language").addEventListener("click", showLanguagePage);
     }
