@@ -5557,6 +5557,21 @@ document.querySelector("main") || document.body;
     });
   }
 
+  // Restore the user's saved Google Translate cookie on every page load.
+  // This lets the whole page translate again after refresh, before Settings
+  // or the language picker is opened.
+  (function jamaliRestoreSavedLanguage() {
+    try {
+      var saved = window.localStorage.getItem("jamal_lang");
+      if (!saved || saved === "en") return;
+      var cookieValue = "/en/" + saved;
+      document.cookie = "googtrans=" + cookieValue + "; path=/; max-age=31536000; SameSite=Lax";
+      if (location.hostname.indexOf(".") !== -1) {
+        document.cookie = "googtrans=" + cookieValue + "; path=/; domain=" + location.hostname + "; max-age=31536000; SameSite=Lax";
+      }
+    } catch (e) {}
+  })();
+
   function jamaliSettingsBuild() {
     // Legacy entry point: Settings now contains only the Coming Soon notice.
     var old = document.querySelectorAll("#jamali-settings");
