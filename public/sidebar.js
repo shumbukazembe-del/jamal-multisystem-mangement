@@ -5431,7 +5431,7 @@ document.querySelector("main") || document.body;
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-label", "Settings");
     panel.innerHTML =
-      '<header class="jms-set-head"><h1 id="jms-settings-title">Settings</h1><button type="button" class="jms-set-close">Close</button></header>' +
+      '<header class="jms-set-head"><button type="button" class="jms-set-back" id="jms-settings-back" hidden>Back</button><h1 id="jms-settings-title">Settings</h1><button type="button" class="jms-set-close">Close</button></header>' +
       '<main class="jms-set-main" id="jms-settings-main">' +
         '<button type="button" class="jms-set-card" id="jms-open-language">' +
           '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong>Language</strong><small>Choose the language for the whole JMS system</small></span>' +
@@ -5470,6 +5470,7 @@ document.querySelector("main") || document.body;
     function showSettingsHome() {
       title.textContent = "Settings";
       panel.setAttribute("aria-label", "Settings");
+      panel.querySelector("#jms-settings-back").hidden = true;
       main.innerHTML =
         '<button type="button" class="jms-set-card" id="jms-open-language">' +
           '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong>Language</strong><small>Choose the language for the whole JMS system</small></span>' +
@@ -5532,6 +5533,7 @@ document.querySelector("main") || document.body;
     function showLanguagePage() {
       title.textContent = "Language";
       panel.setAttribute("aria-label", "Choose language");
+      panel.querySelector("#jms-settings-back").hidden = false;
       main.innerHTML =
         '<div class="jms-lang-tools"><input class="jms-lang-search" type="search" placeholder="Search languages…" aria-label="Search languages"><button type="button" class="jms-lang-reset">Reset to English</button></div>' +
         '<div class="jms-lang-grid" aria-label="Available languages"></div>' +
@@ -5609,7 +5611,28 @@ document.querySelector("main") || document.body;
       if (panel.parentNode) panel.parentNode.removeChild(panel);
       document.body.style.overflow = previousOverflow;
     });
+    panel.querySelector("#jms-settings-back").addEventListener("click", showSettingsHome);
     panel.querySelector("#jms-open-language").addEventListener("click", showLanguagePage);
+
+    // Keep the public translator API available for any existing page code.
+    window.JAMAL_TRANSLATOR = {
+      setLanguage: applyLanguage,
+      getLanguage: selectedLanguage,
+      reset: function () {
+        rememberLanguage(DEFAULT_LANG);
+        var combo = document.querySelector("#jamali-settings .goog-te-combo");
+        if (combo) { combo.value = ""; combo.dispatchEvent(new Event("change", { bubbles: true })); }
+        location.reload();
+      }
+    };
+    if (!window.__JAMAL_TRANSLATE_CHANGE_BOUND) {
+      window.__JAMAL_TRANSLATE_CHANGE_BOUND = true;
+      document.addEventListener("change", function (event) {
+        if (event.target && event.target.matches && event.target.matches(".goog-te-combo")) {
+          rememberLanguage(event.target.value || DEFAULT_LANG);
+        }
+      });
+    }
   }
 
   // Restore the user's saved Google Translate cookie on every page load.
