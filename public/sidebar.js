@@ -5520,11 +5520,49 @@ document.querySelector("main") || document.body;
         : "No matching languages found.";
     }
 
+    // Google Translate localizes its native option labels to the visitor's
+    // browser language. Build our own English labels from the language codes
+    // so the JMS picker always shows real language names (Arabic, English,
+    // French, etc.), regardless of whether the rest of the page is Swahili.
+    var englishLanguageNames = (function () {
+      try { return new Intl.DisplayNames(["en"], { type: "language" }); }
+      catch (e) { return null; }
+    })();
+    var languageNameOverrides = {
+      "zh-CN": "Chinese (Simplified)",
+      "zh-TW": "Chinese (Traditional)",
+      "pt-BR": "Portuguese (Brazil)",
+      "pt-PT": "Portuguese (Portugal)",
+      "mni-Mtei": "Meiteilon (Manipuri)",
+      "iw": "Hebrew",
+      "jw": "Javanese",
+      "tl": "Filipino",
+      "fil": "Filipino",
+      "no": "Norwegian",
+      "ckb": "Kurdish (Sorani)"
+    };
+
+    function englishLanguageName(code, fallback) {
+      if (languageNameOverrides[code]) return languageNameOverrides[code];
+      if (englishLanguageNames) {
+        try {
+          var name = englishLanguageNames.of(code);
+          if (name && name.toLowerCase() !== String(code).toLowerCase()) return name;
+        } catch (e) {}
+      }
+      // Never show a Swahili-localized Google label as a fallback.
+      return String(code || fallback || "").replace(/[-_]/g, " ");
+    }
+
     function populateLanguages() {
       var combo = document.querySelector("#jamali-settings .goog-te-combo");
       if (!combo || !combo.options || combo.options.length < 2) return false;
       languageOptions = Array.prototype.map.call(combo.options, function (option) {
-        return { code: option.value, name: String(option.textContent || option.text || "").trim() };
+        var code = String(option.value || "").trim();
+        return {
+          code: code,
+          name: englishLanguageName(code, option.textContent || option.text)
+        };
       }).filter(function (item) { return item.code && item.name; });
       renderLanguageGrid(main.querySelector(".jms-lang-search") ? main.querySelector(".jms-lang-search").value : "");
       return languageOptions.length > 0;
