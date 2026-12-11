@@ -5385,40 +5385,175 @@ document.querySelector("main") || document.body;
   }
 
   function jamaliSettingsOpen() {
-    // Always replace any pre-existing Settings DOM. This handles a legacy
-    // panel left in the page by an older cached sidebar.js and prevents
-    // duplicate #jamali-settings elements from exposing the old controls.
-    var existing = document.querySelectorAll("#jamali-settings");
-    for (var i = 0; i < existing.length; i++) {
-      if (existing[i] && existing[i].parentNode) {
-        existing[i].parentNode.removeChild(existing[i]);
-      }
+    // Settings has one entry point. Keep the existing sidebar and open a
+    // compact language panel here rather than creating another settings page.
+    var old = document.querySelectorAll("#jamali-settings");
+    for (var i = 0; i < old.length; i++) {
+      if (old[i] && old[i].parentNode) old[i].parentNode.removeChild(old[i]);
     }
 
-    var style = document.getElementById("jamali-settings-soon-style");
+    var style = document.getElementById("jamali-settings-language-style");
     if (!style) {
       style = document.createElement("style");
-      style.id = "jamali-settings-soon-style";
+      style.id = "jamali-settings-language-style";
       style.textContent = [
-        "#jamali-settings{position:fixed;top:60px;right:14px;z-index:1002;width:380px;max-width:calc(100vw - 28px);",
-        "background:#111827;border:1px solid #334155;border-radius:16px;padding:18px;color:#f8fafc;",
-        "box-shadow:0 18px 40px rgba(0,0,0,.35);font:14px system-ui,-apple-system,Segoe UI,sans-serif}",
-        "#jamali-settings .jd-soon-head{display:flex;justify-content:flex-end}",
+        "#jamali-settings{position:fixed;top:60px;right:14px;z-index:1002;width:380px;max-width:calc(100vw - 28px);max-height:calc(100vh - 82px);overflow:auto;box-sizing:border-box;background:#111827;border:1px solid #334155;border-radius:16px;padding:18px;color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.35);font:14px system-ui,-apple-system,Segoe UI,sans-serif}",
+        "#jamali-settings .jd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}",
+        "#jamali-settings .jd-head b{font-size:16px}",
         "#jamali-settings .jd-close{border:0;background:transparent;color:#cbd5e1;font-size:24px;line-height:1;cursor:pointer}",
-        "#jamali-settings .jd-soon{min-height:150px;display:grid;place-items:center;text-align:center;",
-        "font-size:25px;font-weight:850;letter-spacing:1.5px;color:#fff}"
+        "#jamali-settings .jd-language-open,#jamali-settings .jd-reset{width:100%;border:1px solid #334155;border-radius:10px;padding:11px 13px;font:inherit;font-weight:750;cursor:pointer}",
+        "#jamali-settings .jd-language-open{background:#0f172a;color:#f8fafc;text-align:left}",
+        "#jamali-settings .jd-language-open:hover{border-color:#38bdf8;background:#172554}",
+        "#jamali-settings .jd-language-panel{margin-top:12px;padding:13px;border:1px solid #334155;border-radius:12px;background:#0b1220}",
+        "#jamali-settings .jd-language-panel[hidden]{display:none}",
+        "#jamali-settings .jd-language-label{display:block;margin-bottom:8px;color:#cbd5e1;font-size:12px;font-weight:700}",
+        "#jamali-settings #google_translate_element{min-height:38px;overflow:visible}",
+        "#jamali-settings #google_translate_element .goog-te-gadget{font-size:0;color:#94a3b8}",
+        "#jamali-settings #google_translate_element select.goog-te-combo{box-sizing:border-box;width:100%;max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #475569;border-radius:8px;background:#fff;color:#111827;font-size:14px}",
+        "#jamali-settings .jd-reset{margin-top:10px;background:#1e293b;color:#e2e8f0}",
+        "#jamali-settings .jd-reset:hover{background:#334155}",
+        "#jamali-settings .jd-language-status{margin:9px 0 0;color:#94a3b8;font-size:12px;line-height:1.45}",
+        ".goog-te-banner-frame.skiptranslate,iframe.skiptranslate{display:none!important}",
+        "body{top:0!important}"
       ].join("");
       document.head.appendChild(style);
     }
 
-    SETTINGS_EL = document.createElement("section");
-    SETTINGS_EL.id = "jamali-settings";
-    SETTINGS_EL.setAttribute("role", "dialog");
-    SETTINGS_EL.setAttribute("aria-label", "Settings");
-    SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
-    document.body.appendChild(SETTINGS_EL);
-    SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
-      SETTINGS_EL.hidden = true;
+    var panel = document.createElement("section");
+    panel.id = "jamali-settings";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Settings");
+    panel.innerHTML =
+      '<div class="jd-head"><b>Settings</b><button type="button" class="jd-close" aria-label="Close">&times;</button></div>' +
+      '<button type="button" class="jd-language-open" id="jamali-language-open">&#127760; Language</button>' +
+      '<div class="jd-language-panel" id="jamali-language-panel" hidden>' +
+        '<label class="jd-language-label">Choose your language</label>' +
+        '<div id="google_translate_element"></div>' +
+        '<button type="button" class="jd-reset" id="jamali-language-reset">Reset to English</button>' +
+        '<p class="jd-language-status" id="jamali-language-status">Loading available languages…</p>' +
+      '</div>';
+    document.body.appendChild(panel);
+
+    function closeSettings() {
+      if (panel.parentNode) panel.parentNode.removeChild(panel);
+    }
+    panel.querySelector(".jd-close").addEventListener("click", closeSettings);
+
+    var languagePanel = panel.querySelector("#jamali-language-panel");
+    var languageStatus = panel.querySelector("#jamali-language-status");
+    var translateReady = false;
+    var DEFAULT_LANG = "en";
+    var STORAGE_KEY = "jamal_lang";
+
+    function setTranslateCookie(lang) {
+      var value = (!lang || lang === DEFAULT_LANG) ? "" : "/" + DEFAULT_LANG + "/" + lang;
+      var age = value ? 31536000 : 0;
+      document.cookie = "googtrans=" + value + "; path=/; max-age=" + age + "; SameSite=Lax";
+      if (location.hostname.indexOf(".") !== -1) {
+        document.cookie = "googtrans=" + value + "; path=/; domain=" + location.hostname + "; max-age=" + age + "; SameSite=Lax";
+      }
+    }
+
+    function rememberLanguage(lang) {
+      var chosen = lang || DEFAULT_LANG;
+      try { localStorage.setItem(STORAGE_KEY, chosen); } catch (e) {}
+      setTranslateCookie(chosen);
+    }
+
+    function applyLanguage(lang) {
+      var chosen = lang || DEFAULT_LANG;
+      rememberLanguage(chosen);
+      var combo = document.querySelector("#jamali-settings .goog-te-combo");
+      if (combo) {
+        combo.value = chosen === DEFAULT_LANG ? "" : chosen;
+        combo.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        location.reload();
+      }
+    }
+
+    function initGoogleTranslate() {
+      if (translateReady || !window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
+      translateReady = true;
+      new window.google.translate.TranslateElement(
+        { pageLanguage: DEFAULT_LANG, autoDisplay: false },
+        "google_translate_element"
+      );
+      languageStatus.textContent = "Choose a language to translate the JAMAL interface and page content.";
+      var saved = DEFAULT_LANG;
+      try { saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG; } catch (e) {}
+      if (saved !== DEFAULT_LANG) {
+        window.setTimeout(function () {
+          var combo = document.querySelector("#jamali-settings .goog-te-combo");
+          if (combo) {
+            combo.value = saved;
+            combo.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }, 500);
+      }
+    }
+
+    function loadGoogleTranslate() {
+      window.googleTranslateElementInit = initGoogleTranslate;
+      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        initGoogleTranslate();
+        return;
+      }
+      var script = document.getElementById("jamali-google-translate-script");
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "jamali-google-translate-script";
+        script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+        script.async = true;
+        script.onerror = function () {
+          languageStatus.textContent = "Google Translate could not load. Check your internet connection and try again.";
+        };
+        document.head.appendChild(script);
+      }
+      var attempts = 0;
+      var waitForApi = window.setInterval(function () {
+        attempts++;
+        if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+          window.clearInterval(waitForApi);
+          initGoogleTranslate();
+        } else if (attempts >= 40) {
+          window.clearInterval(waitForApi);
+          languageStatus.textContent = "Languages are unavailable right now. Please close Settings and try again.";
+        }
+      }, 250);
+    }
+
+    window.JAMAL_TRANSLATOR = {
+      setLanguage: applyLanguage,
+      getLanguage: function () {
+        try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG; } catch (e) { return DEFAULT_LANG; }
+      },
+      reset: function () {
+        rememberLanguage(DEFAULT_LANG);
+        var combo = document.querySelector("#jamali-settings .goog-te-combo");
+        if (combo) {
+          combo.value = "";
+          combo.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        location.reload();
+      }
+    };
+
+    if (!window.__JAMAL_TRANSLATE_CHANGE_BOUND) {
+      window.__JAMAL_TRANSLATE_CHANGE_BOUND = true;
+      document.addEventListener("change", function (event) {
+        if (event.target && event.target.matches && event.target.matches(".goog-te-combo")) {
+          rememberLanguage(event.target.value || DEFAULT_LANG);
+        }
+      });
+    }
+
+    panel.querySelector("#jamali-language-open").addEventListener("click", function () {
+      languagePanel.hidden = !languagePanel.hidden;
+      if (!languagePanel.hidden) loadGoogleTranslate();
+    });
+    panel.querySelector("#jamali-language-reset").addEventListener("click", function () {
+      window.JAMAL_TRANSLATOR.reset();
     });
   }
 
