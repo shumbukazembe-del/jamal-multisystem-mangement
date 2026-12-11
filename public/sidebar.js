@@ -5650,28 +5650,16 @@ document.querySelector("main") || document.body;
     } catch (e) {}
   })();
 
+  // Compatibility entry points: every Settings route must use the same
+  // full-page Settings/Language screen. Never recreate the retired
+  // COMING SOON panel from this legacy path.
   function jamaliSettingsBuild() {
-    // Legacy entry point: Settings now contains only the Coming Soon notice.
-    var old = document.querySelectorAll("#jamali-settings");
-    for (var i = 0; i < old.length; i++) {
-      if (old[i] && old[i].parentNode) old[i].parentNode.removeChild(old[i]);
-    }
-    SETTINGS_EL = document.createElement("section");
-    SETTINGS_EL.id = "jamali-settings";
-    SETTINGS_EL.setAttribute("role", "dialog");
-    SETTINGS_EL.setAttribute("aria-label", "Settings");
-    SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
-    document.body.appendChild(SETTINGS_EL);
-    SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
-      SETTINGS_EL.hidden = true;
-    });
-  }  function jamaliSettingsPaint() {
-    // Legacy renderer disabled: never show profile, data, deletion, speaker or notification controls.
-    if (!SETTINGS_EL) jamaliSettingsBuild();
-    SETTINGS_EL.innerHTML = '<div class="jd-soon-head"><button type="button" class="jd-close" aria-label="Close">&times;</button></div><div class="jd-soon">COMING SOON</div>';
-    SETTINGS_EL.querySelector(".jd-close").addEventListener("click", function () {
-      SETTINGS_EL.hidden = true;
-    });
+    jamaliSettingsOpen();
+    SETTINGS_EL = document.getElementById("jamali-settings");
+  }
+  function jamaliSettingsPaint() {
+    jamaliSettingsOpen();
+    SETTINGS_EL = document.getElementById("jamali-settings");
   }  function jamaliExportPaint() {
     var btn = SETTINGS_EL.querySelector("#jd-export");
     var hint = SETTINGS_EL.querySelector("#jd-export-hint");
