@@ -5427,6 +5427,7 @@ document.querySelector("main") || document.body;
           if (select && select.options && select.options.length > 1) {
             window.clearInterval(poll);
             window.__JAMAL_TRANSLATE_WIDGET_READY = true;
+            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
             var saved = getSavedLanguage();
             setTranslateCookie(saved);
             if (saved !== "en" && select.value !== saved) {
