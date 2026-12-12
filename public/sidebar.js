@@ -5430,7 +5430,10 @@ document.querySelector("main") || document.body;
             window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
             var saved = getSavedLanguage();
             setTranslateCookie(saved);
-            if (saved !== "en" && select.value !== saved) {
+            if (saved !== "en") {
+              // Every module is a fresh iframe document. Reapply the saved
+              // language even when Google's dropdown already reports that
+              // value; the new document still needs its translation event.
               select.value = saved;
               select.dispatchEvent(new Event("change", { bubbles: true }));
             }
