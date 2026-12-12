@@ -5384,6 +5384,21 @@ document.querySelector("main") || document.body;
     };
   }
 
+  // Keep Google's translation toolbar/banner hidden on every module page.
+  // The language picker remains available through the application's Settings.
+  (function jamaliHideGoogleTranslateBanner() {
+    var styleId = "jamali-hide-google-translate-banner";
+    if (document.getElementById(styleId)) return;
+    var style = document.createElement("style");
+    style.id = styleId;
+    style.textContent = [
+      "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;}",
+      "html, body{top:0!important;}",
+      "body{margin-top:0!important;}"
+    ].join("\\n");
+    (document.head || document.documentElement).appendChild(style);
+  })();
+
   // One shared Google Translate loader for every module and the Settings picker.
   (function jamaliBootSavedLanguage() {
     var STORAGE_KEY = "jamal_lang";
