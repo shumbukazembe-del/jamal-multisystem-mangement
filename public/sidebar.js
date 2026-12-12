@@ -5384,23 +5384,22 @@ document.querySelector("main") || document.body;
     };
   }
 
-  // Apply the saved language on every module document, not only after
-  // Settings has been opened. Each module is a fresh iframe document and
-  // therefore needs its own Google Translate runtime instance.
+  // One shared Google Translate loader for every module and the Settings picker.
   (function jamaliBootSavedLanguage() {
-    var key = "jamal_lang";
-    var saved = "en";
-    try { saved = window.localStorage.getItem(key) || "en"; } catch (e) {}
-    if (!saved || saved === "en") return;
-
-    var cookieValue = "/en/" + saved;
-    try {
-      document.cookie = "googtrans=" + cookieValue + "; path=/; max-age=31536000; SameSite=Lax";
-      if (location.hostname.indexOf(".") !== -1) {
-        document.cookie = "googtrans=" + cookieValue + "; path=/; domain=" + location.hostname + "; max-age=31536000; SameSite=Lax";
-      }
-    } catch (e) {}
-
+    var STORAGE_KEY = "jamal_lang";
+    function getSavedLanguage() {
+      try { return window.localStorage.getItem(STORAGE_KEY) || "en"; } catch (e) { return "en"; }
+    }
+    function setTranslateCookie(lang) {
+      var value = (!lang || lang === "en") ? "" : "/en/" + lang;
+      var age = value ? 31536000 : 0;
+      try {
+        document.cookie = "googtrans=" + value + "; path=/; max-age=" + age + "; SameSite=Lax";
+        if (location.hostname.indexOf(".") !== -1) {
+          document.cookie = "googtrans=" + value + "; path=/; domain=" + location.hostname + "; max-age=" + age + "; SameSite=Lax";
+        }
+      } catch (e) {}
+    }
     var host = document.getElementById("google_translate_element");
     if (!host) {
       host = document.createElement("div");
@@ -5409,43 +5408,76 @@ document.querySelector("main") || document.body;
       host.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
       (document.body || document.documentElement).appendChild(host);
     }
-
-    function applySavedTranslation() {
-      if (window.__JAMAL_TRANSLATE_WIDGET_READY || !window.google ||
-          !window.google.translate || !window.google.translate.TranslateElement) return;
-      window.__JAMAL_TRANSLATE_WIDGET_READY = true;
-      new window.google.translate.TranslateElement(
-        { pageLanguage: "en", autoDisplay: false },
-        "google_translate_element"
-      );
-      var tries = 0;
-      var timer = window.setInterval(function () {
-        tries++;
-        var combo = host.querySelector(".goog-te-combo");
-        if (combo && combo.options && combo.options.length > 1) {
-          window.clearInterval(timer);
-          combo.value = saved;
-          combo.dispatchEvent(new Event("change", { bubbles: true }));
-        } else if (tries >= 80) {
-          window.clearInterval(timer);
+    window.__JAMAL_TRANSLATE_WIDGET_READY = false;
+    window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+    window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS || [];
+    window.__JAMAL_ensureTranslateWidget = function (callback) {
+      if (typeof callback === "function") window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.push(callback);
+      var combo = host.querySelector(".goog-te-combo");
+      if (window.__JAMAL_TRANSLATE_WIDGET_READY && combo && combo.options && combo.options.length > 1) {
+        var callbacks = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.splice(0);
+        callbacks.forEach(function (fn) { try { fn(combo); } catch (e) {} });
+        return;
+      }
+      function finish() {
+        var tries = 0;
+        var poll = window.setInterval(function () {
+          tries++;
+          var select = host.querySelector(".goog-te-combo");
+          if (select && select.options && select.options.length > 1) {
+            window.clearInterval(poll);
+            window.__JAMAL_TRANSLATE_WIDGET_READY = true;
+            var saved = getSavedLanguage();
+            setTranslateCookie(saved);
+            if (saved !== "en" && select.value !== saved) {
+              select.value = saved;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            var callbacks = window.__JAMAL_TRANSLATE_WIDGET_CALLBACKS.splice(0);
+            callbacks.forEach(function (fn) { try { fn(select); } catch (e) {} });
+          } else if (tries >= 80) {
+            window.clearInterval(poll);
+            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+          }
+        }, 250);
+      }
+      function initialize() {
+        if (window.__JAMAL_TRANSLATE_WIDGET_READY) { finish(); return; }
+        if (window.__JAMAL_TRANSLATE_WIDGET_LOADING) return;
+        if (!window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
+        window.__JAMAL_TRANSLATE_WIDGET_LOADING = true;
+        try {
+          new window.google.translate.TranslateElement(
+            { pageLanguage: "en", autoDisplay: false },
+            "google_translate_element"
+          );
+          finish();
+        } catch (e) {
+          window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+          console.warn("JAMAL: Google Translate initialization failed.", e);
         }
-      }, 250);
-    }
-
-    window.googleTranslateElementInit = applySavedTranslation;
-    if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-      applySavedTranslation();
-    } else if (!document.getElementById("jamali-google-translate-script")) {
-      var script = document.createElement("script");
-      script.id = "jamali-google-translate-script";
-      script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-      script.async = true;
-      script.onerror = function () {
-        window.__JAMAL_TRANSLATE_WIDGET_READY = false;
-        console.warn("JAMAL: saved language could not be loaded; Google Translate is unavailable.");
-      };
-      document.head.appendChild(script);
-    }
+      }
+      window.googleTranslateElementInit = initialize;
+      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+        initialize();
+      } else {
+        var script = document.getElementById("jamali-google-translate-script");
+        if (!script) {
+          script = document.createElement("script");
+          script.id = "jamali-google-translate-script";
+          script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+          script.async = true;
+          script.onerror = function () {
+            window.__JAMAL_TRANSLATE_WIDGET_LOADING = false;
+            console.warn("JAMAL: Google Translate is unavailable.");
+          };
+          document.head.appendChild(script);
+        }
+      }
+    };
+    var saved = getSavedLanguage();
+    setTranslateCookie(saved);
+    if (saved !== "en") window.__JAMAL_ensureTranslateWidget();
   })();
 
   function jamaliSettingsOpen() {
@@ -5662,53 +5694,24 @@ document.querySelector("main") || document.body;
     }
 
     function initGoogleTranslate() {
-      if (translateReady) return;
-      if (window.__JAMAL_TRANSLATE_WIDGET_READY) { translateReady = true; populateLanguages(); return; }
-      if (!window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
-      translateReady = true;
-      window.__JAMAL_TRANSLATE_WIDGET_READY = true;
-      new window.google.translate.TranslateElement(
-        { pageLanguage: DEFAULT_LANG, autoDisplay: false },
-        "google_translate_element"
-      );
-      var tries = 0;
-      var poll = window.setInterval(function () {
-        tries++;
-        var combo = document.querySelector("#google_translate_element .goog-te-combo");
-        if (combo && combo.options && combo.options.length > 1) {
-          window.clearInterval(poll);
-          if (selectedLanguage() !== DEFAULT_LANG) {
-            combo.value = selectedLanguage();
-            combo.dispatchEvent(new Event("change", { bubbles: true }));
-          }
-          populateLanguages();
-        } else if (tries >= 80) window.clearInterval(poll);
-      }, 250);
+      if (typeof window.__JAMAL_ensureTranslateWidget !== "function") return;
+      window.__JAMAL_ensureTranslateWidget(function () {
+        translateReady = true;
+        translateLoading = false;
+        populateLanguages();
+      });
     }
 
     function loadGoogleTranslate() {
       if (translateReady) { populateLanguages(); return; }
       if (translateLoading) return;
       translateLoading = true;
-      window.googleTranslateElementInit = initGoogleTranslate;
-      if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+      if (typeof window.__JAMAL_ensureTranslateWidget === "function") {
         initGoogleTranslate();
-        return;
-      }
-      var script = document.getElementById("jamali-google-translate-script");
-      if (!script) {
-        script = document.createElement("script");
-        script.id = "jamali-google-translate-script";
-        script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-        script.async = true;
-        script.onerror = function () {
-          translateLoading = false;
-          var status = main.querySelector(".jms-lang-status");
-          if (status) status.textContent = "Google Translate could not load. Check your internet connection and try again.";
-        };
-        document.head.appendChild(script);
-      } else if (window.google && window.google.translate && window.google.translate.TranslateElement) {
-        initGoogleTranslate();
+      } else {
+        translateLoading = false;
+        var status = main.querySelector(".jms-lang-status");
+        if (status) status.textContent = "The shared language service is not available. Reopen this page and try again.";
       }
     }
 
