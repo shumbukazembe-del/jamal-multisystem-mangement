@@ -5384,6 +5384,70 @@ document.querySelector("main") || document.body;
     };
   }
 
+  // Apply the saved language on every module document, not only after
+  // Settings has been opened. Each module is a fresh iframe document and
+  // therefore needs its own Google Translate runtime instance.
+  (function jamaliBootSavedLanguage() {
+    var key = "jamal_lang";
+    var saved = "en";
+    try { saved = window.localStorage.getItem(key) || "en"; } catch (e) {}
+    if (!saved || saved === "en") return;
+
+    var cookieValue = "/en/" + saved;
+    try {
+      document.cookie = "googtrans=" + cookieValue + "; path=/; max-age=31536000; SameSite=Lax";
+      if (location.hostname.indexOf(".") !== -1) {
+        document.cookie = "googtrans=" + cookieValue + "; path=/; domain=" + location.hostname + "; max-age=31536000; SameSite=Lax";
+      }
+    } catch (e) {}
+
+    var host = document.getElementById("google_translate_element");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "google_translate_element";
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden";
+      (document.body || document.documentElement).appendChild(host);
+    }
+
+    function applySavedTranslation() {
+      if (window.__JAMAL_TRANSLATE_WIDGET_READY || !window.google ||
+          !window.google.translate || !window.google.translate.TranslateElement) return;
+      window.__JAMAL_TRANSLATE_WIDGET_READY = true;
+      new window.google.translate.TranslateElement(
+        { pageLanguage: "en", autoDisplay: false },
+        "google_translate_element"
+      );
+      var tries = 0;
+      var timer = window.setInterval(function () {
+        tries++;
+        var combo = host.querySelector(".goog-te-combo");
+        if (combo && combo.options && combo.options.length > 1) {
+          window.clearInterval(timer);
+          combo.value = saved;
+          combo.dispatchEvent(new Event("change", { bubbles: true }));
+        } else if (tries >= 80) {
+          window.clearInterval(timer);
+        }
+      }, 250);
+    }
+
+    window.googleTranslateElementInit = applySavedTranslation;
+    if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+      applySavedTranslation();
+    } else if (!document.getElementById("jamali-google-translate-script")) {
+      var script = document.createElement("script");
+      script.id = "jamali-google-translate-script";
+      script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      script.onerror = function () {
+        window.__JAMAL_TRANSLATE_WIDGET_READY = false;
+        console.warn("JAMAL: saved language could not be loaded; Google Translate is unavailable.");
+      };
+      document.head.appendChild(script);
+    }
+  })();
+
   function jamaliSettingsOpen() {
     // Full-page Settings and Language screens. The shared sidebar remains
     // untouched; this screen covers the application until the user closes it.
@@ -5437,7 +5501,7 @@ document.querySelector("main") || document.body;
           '<span class="jms-set-icon" aria-hidden="true">🌐</span><span><strong class="notranslate" translate="no">Language</strong><small>Choose the language for the whole JMS system</small></span>' +
         '</button>' +
       '</main>' +
-      '<div id="google_translate_element" aria-hidden="true"></div>';
+      '';
     document.body.appendChild(panel);
 
     var title = panel.querySelector("#jms-settings-title");
@@ -5481,7 +5545,7 @@ document.querySelector("main") || document.body;
     function applyLanguage(lang) {
       var chosen = lang || DEFAULT_LANG;
       rememberLanguage(chosen);
-      var combo = document.querySelector("#jamali-settings .goog-te-combo");
+      var combo = document.querySelector("#google_translate_element .goog-te-combo");
       if (combo) {
         combo.value = chosen === DEFAULT_LANG ? "" : chosen;
         combo.dispatchEvent(new Event("change", { bubbles: true }));
@@ -5555,7 +5619,7 @@ document.querySelector("main") || document.body;
     }
 
     function populateLanguages() {
-      var combo = document.querySelector("#jamali-settings .goog-te-combo");
+      var combo = document.querySelector("#google_translate_element .goog-te-combo");
       if (!combo || !combo.options || combo.options.length < 2) return false;
       languageOptions = Array.prototype.map.call(combo.options, function (option) {
         var code = String(option.value || "").trim();
@@ -5580,7 +5644,7 @@ document.querySelector("main") || document.body;
       search.addEventListener("input", function () { renderLanguageGrid(search.value); });
       main.querySelector(".jms-lang-reset").addEventListener("click", function () {
         rememberLanguage(DEFAULT_LANG);
-        var combo = document.querySelector("#jamali-settings .goog-te-combo");
+        var combo = document.querySelector("#google_translate_element .goog-te-combo");
         if (combo) { combo.value = ""; combo.dispatchEvent(new Event("change", { bubbles: true })); }
         location.reload();
       });
@@ -5598,8 +5662,11 @@ document.querySelector("main") || document.body;
     }
 
     function initGoogleTranslate() {
-      if (translateReady || !window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
+      if (translateReady) return;
+      if (window.__JAMAL_TRANSLATE_WIDGET_READY) { translateReady = true; populateLanguages(); return; }
+      if (!window.google || !window.google.translate || !window.google.translate.TranslateElement) return;
       translateReady = true;
+      window.__JAMAL_TRANSLATE_WIDGET_READY = true;
       new window.google.translate.TranslateElement(
         { pageLanguage: DEFAULT_LANG, autoDisplay: false },
         "google_translate_element"
@@ -5607,7 +5674,7 @@ document.querySelector("main") || document.body;
       var tries = 0;
       var poll = window.setInterval(function () {
         tries++;
-        var combo = document.querySelector("#jamali-settings .goog-te-combo");
+        var combo = document.querySelector("#google_translate_element .goog-te-combo");
         if (combo && combo.options && combo.options.length > 1) {
           window.clearInterval(poll);
           if (selectedLanguage() !== DEFAULT_LANG) {
@@ -5658,7 +5725,7 @@ document.querySelector("main") || document.body;
       getLanguage: selectedLanguage,
       reset: function () {
         rememberLanguage(DEFAULT_LANG);
-        var combo = document.querySelector("#jamali-settings .goog-te-combo");
+        var combo = document.querySelector("#google_translate_element .goog-te-combo");
         if (combo) { combo.value = ""; combo.dispatchEvent(new Event("change", { bubbles: true })); }
         location.reload();
       }
@@ -5672,21 +5739,6 @@ document.querySelector("main") || document.body;
       });
     }
   }
-
-  // Restore the user's saved Google Translate cookie on every page load.
-  // This lets the whole page translate again after refresh, before Settings
-  // or the language picker is opened.
-  (function jamaliRestoreSavedLanguage() {
-    try {
-      var saved = window.localStorage.getItem("jamal_lang");
-      if (!saved || saved === "en") return;
-      var cookieValue = "/en/" + saved;
-      document.cookie = "googtrans=" + cookieValue + "; path=/; max-age=31536000; SameSite=Lax";
-      if (location.hostname.indexOf(".") !== -1) {
-        document.cookie = "googtrans=" + cookieValue + "; path=/; domain=" + location.hostname + "; max-age=31536000; SameSite=Lax";
-      }
-    } catch (e) {}
-  })();
 
   // Compatibility entry points: every Settings route must use the same
   // full-page Settings/Language screen. Never recreate the retired
