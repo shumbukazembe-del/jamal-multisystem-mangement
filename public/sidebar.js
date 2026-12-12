@@ -5734,14 +5734,8 @@ document.querySelector("main") || document.body;
         location.reload();
       }
     };
-    if (!window.__JAMAL_TRANSLATE_CHANGE_BOUND) {
-      window.__JAMAL_TRANSLATE_CHANGE_BOUND = true;
-      document.addEventListener("change", function (event) {
-        if (event.target && event.target.matches && event.target.matches(".goog-te-combo")) {
-          rememberLanguage(event.target.value || DEFAULT_LANG);
-        }
-      });
-    }
+    // Do not persist Google Translate's transient blank dropdown value.
+    // The JMS language picker explicitly saves user selections via applyLanguage().
   }
 
   // Compatibility entry points: every Settings route must use the same
