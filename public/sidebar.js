@@ -5392,11 +5392,35 @@ document.querySelector("main") || document.body;
     var style = document.createElement("style");
     style.id = styleId;
     style.textContent = [
-      "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;}",
+      "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate, body > div[class*='goog-te'], body > div[id^='goog-']{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;pointer-events:none!important;}",
       "html, body{top:0!important;}",
       "body{margin-top:0!important;}"
     ].join(" ");
     (document.head || document.documentElement).appendChild(style);
+  })();
+
+  // Google can add its toolbar after this module has loaded. Keep it hidden
+  // without removing the hidden language selector used by the Settings picker.
+  (function jamaliWatchGoogleTranslateToolbar() {
+    var selectors = "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate, body > div[class*='goog-te'], body > div[id^='goog-']";
+    function hideToolbar() {
+      try {
+        document.querySelectorAll(selectors).forEach(function (node) {
+          node.style.setProperty("display", "none", "important");
+          node.style.setProperty("visibility", "hidden", "important");
+          node.style.setProperty("height", "0", "important");
+          node.style.setProperty("max-height", "0", "important");
+          node.style.setProperty("pointer-events", "none", "important");
+        });
+        document.documentElement.style.setProperty("top", "0", "important");
+        document.body.style.setProperty("top", "0", "important");
+        document.body.style.setProperty("margin-top", "0", "important");
+      } catch (e) {}
+    }
+    hideToolbar();
+    var observer = new MutationObserver(hideToolbar);
+    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    window.addEventListener("load", hideToolbar);
   })();
 
   // One shared Google Translate loader for every module and the Settings picker.
