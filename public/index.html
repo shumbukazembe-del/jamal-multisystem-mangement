@@ -17,6 +17,23 @@ Description  : Main entry point for the JAMAL application.
   <meta name="theme-color" content="#0f172a">
   <title>JAMALI - MultiSystem Management</title>
   <style>
+    /* Google Translate injects its top toolbar into the ROOT SHELL,
+       outside the application iframe. Hide only that toolbar here;
+       keep the hidden language widget and translation functionality. */
+    iframe.goog-te-banner-frame,
+    .goog-te-banner-frame,
+    body > .skiptranslate {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      max-height: 0 !important;
+    }
+
+    html,
+    body {
+      top: 0 !important;
+      margin-top: 0 !important;
+    }
     html,
     body {
       width: 100%;
