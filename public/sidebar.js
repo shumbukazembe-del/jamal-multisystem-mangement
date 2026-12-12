@@ -5395,7 +5395,7 @@ document.querySelector("main") || document.body;
       "iframe.goog-te-banner-frame, .goog-te-banner-frame, iframe.skiptranslate, body > .skiptranslate{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;}",
       "html, body{top:0!important;}",
       "body{margin-top:0!important;}"
-    ].join("\\n");
+    ].join(" ");
     (document.head || document.documentElement).appendChild(style);
   })();
 
