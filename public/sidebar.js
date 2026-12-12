@@ -5419,7 +5419,7 @@ document.querySelector("main") || document.body;
     }
     hideToolbar();
     var observer = new MutationObserver(hideToolbar);
-    observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("load", hideToolbar);
   })();
 
