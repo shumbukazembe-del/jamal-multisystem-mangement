@@ -22,11 +22,14 @@ Description  : Main entry point for the JAMAL application.
        keep the hidden language widget and translation functionality. */
     iframe.goog-te-banner-frame,
     .goog-te-banner-frame,
-    body > .skiptranslate {
+    body > .skiptranslate,
+    body > div[class*="goog-te"],
+    body > div[id^="goog-"] {
       display: none !important;
       visibility: hidden !important;
       height: 0 !important;
       max-height: 0 !important;
+      pointer-events: none !important;
     }
 
     html,
@@ -201,6 +204,30 @@ Description  : Main entry point for the JAMAL application.
           if (cur && cur !== "/") sessionStorage.setItem(LAST_KEY, cur);
         } catch (e) {}
       });
+    })();
+
+    /* Google may inject its toolbar after initial page load. Hide it in the
+       outer shell too, because the app itself runs inside an iframe. */
+    (function hideLateGoogleTranslateToolbar() {
+      var selectors = 'iframe.goog-te-banner-frame, .goog-te-banner-frame, body > .skiptranslate, body > div[class*="goog-te"], body > div[id^="goog-"]';
+      function hideToolbar() {
+        try {
+          document.querySelectorAll(selectors).forEach(function (node) {
+            node.style.setProperty('display', 'none', 'important');
+            node.style.setProperty('visibility', 'hidden', 'important');
+            node.style.setProperty('height', '0', 'important');
+            node.style.setProperty('max-height', '0', 'important');
+            node.style.setProperty('pointer-events', 'none', 'important');
+          });
+          document.documentElement.style.setProperty('top', '0', 'important');
+          document.body.style.setProperty('top', '0', 'important');
+          document.body.style.setProperty('margin-top', '0', 'important');
+        } catch (e) {}
+      }
+      hideToolbar();
+      var observer = new MutationObserver(hideToolbar);
+      observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      window.addEventListener('load', hideToolbar);
     })();
 
     /* KEEP THE SYSTEM FROM BEING INSPECTED (demand 24 Nov 2026): the
